@@ -1,0 +1,89 @@
+name: CI - Projeto Recytec
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validar Dados e Schemas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Validar schemas (sintaxe JSON)
+        run: |
+          python3 -c "
+          import json, glob
+          for f in glob.glob('schemas/*.json'):
+              with open(f) as fp:
+                  json.load(fp)
+              print(f'OK: {f}')
+          "
+
+      - name: Validar configs contra schemas
+        run: |
+          python3 scripts/validar.py --schema municipio --file config/municipios.json
+          python3 scripts/validar.py --schema categoria --file config/categorias.json
+          python3 scripts/validar.py --schema reciclador --file config/recicladores.json
+
+      - name: Validar dados de coleta (se existirem)
+        run: |
+          if [ -d "data/coletas" ] && [ "$(ls -A data/coletas/*.json 2>/dev/null)" ]; then
+              python3 scripts/validar.py --dir data/coletas
+          else
+              echo "Nenhum dado de coleta para validar (diretório vazio ou não existe)"
+          fi
+
+  test:
+    name: Executar Testes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Executar testes
+        run: python3 -m pytest tests/ -v --cov=scripts --cov-report=term-missing
+
+  lint:
+    name: Verificar Estilo de Código
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verificar sintaxe Python
+        run: |
+          python3 -m py_compile scripts/*.py
+          echo "Sintaxe OK"
+
+      - name: Verificar Makefile
+        run: |
+          make -n help > /dev/null
+          echo "Makefile OK"

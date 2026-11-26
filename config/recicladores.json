@@ -1,0 +1,40 @@
+{
+  "recicladores": [
+    {
+      "cnpj": "12345678000190",
+      "nome": "ReciclaTech Soluções Ambientais Ltda",
+      "endereco": "Av. Industrial, 1000 - Distrito Industrial - Cuiabá/MT",
+      "certificacoes": ["ISO 14001", "Licença Ambiental SEMAS/MT", "R2"],
+      "capacidade_mensal_ton": 50,
+      "categorias_aceitas": ["computadores", "celulares", "tablets", "perifericos", "cabos", "baterias"],
+      "ativo": true
+    },
+    {
+      "cnpj": "98765432000110",
+      "nome": "GreenCycle Reciclagem de Eletrônicos S.A.",
+      "endereco": "Rod. BR-163, Km 45 - Zona Industrial - Várzea Grande/MT",
+      "certificacoes": ["ISO 14001", "ISO 45001", "Licença Ambiental SEMAS/MT", "e-Stewards"],
+      "capacidade_mensal_ton": 100,
+      "categorias_aceitas": ["computadores", "celulares", "tablets", "tvs", "eletrodomesticos", "perifericos", "cabos", "baterias", "outros"],
+      "ativo": true
+    },
+    {
+      "cnpj": "11223344000155",
+      "nome": "EcoEletrônico Reciclagem Ltda",
+      "endereco": "Rua das Indústrias, 500 - Polo Industrial - São Paulo/SP",
+      "certificacoes": ["ISO 14001", "Licença Ambiental CETESB", "R2"],
+      "capacidade_mensal_ton": 80,
+      "categorias_aceitas": ["computadores", "celulares", "tablets", "tvs", "perifericos", "cabos"],
+      "ativo": true
+    },
+    {
+      "cnpj": "55667788000133",
+      "nome": "ReciclaBrasil Gestão de Resíduos",
+      "endereco": "Av. Brasil, 2000 - Centro Industrial - Rio de Janeiro/RJ",
+      "certificacoes": ["ISO 14001", "Licença Ambiental INEA/RJ"],
+      "capacidade_mensal_ton": 60,
+      "categorias_aceitas": ["computadores", "celulares", "eletrodomesticos", "perifericos", "cabos", "baterias"],
+      "ativo": true
+    }
+  ]
+}
