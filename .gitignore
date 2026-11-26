@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.env
+
+# Data files (local)
+data/coletas/*.csv
+data/coletas/*.json
+!data/coletas/.gitkeep
+!data/meta/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Reports output
+*.html
+*.pdf
+!docs/projeto-original.pdf
+
+# Coverage
+.coverage
+htmlcov/
