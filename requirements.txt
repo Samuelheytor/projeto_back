@@ -1,5 +1,0 @@
-# Dependências do Projeto Recytec
-jsonschema>=4.20.0
-openpyxl>=3.1.0
-pytest>=7.4.0
-pytest-cov>=4.1.0

@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ecocuiaba_test
+    username: test
+    password: test
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.spatial.dialect.postgis.PostgisPG15Dialect
+    show-sql: true
+
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: "dGVzdC1zZWNyZXQta2V5LWZvci10ZXN0aW5nLXB1cnBvc2VzLW9ubHktbWluaW11bS0yNTYtYml0cw=="
+    access-token-expiration-minutes: 60
+    refresh-token-expiration-days: 1
+    issuer: ecocuiaba-test
+
+logging:
+  level:
+    com.ecocuiaba: DEBUG
+    org.hibernate.SQL: DEBUG

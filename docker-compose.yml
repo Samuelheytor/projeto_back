@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgis/postgis:15-3.4
+    container_name: ecocuiaba-db
+    environment:
+      POSTGRES_DB: ecocuiaba
+      POSTGRES_USER: ecocuiaba
+      POSTGRES_PASSWORD: ecocuiaba
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecocuiaba -d ecocuiaba"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: ecocuiaba-app
+    environment:
+      DB_USERNAME: ecocuiaba
+      DB_PASSWORD: ecocuiaba
+      JWT_SECRET: minha-chave-secreta-super-segura-com-pelo-menos-256-bits-para-hs256
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

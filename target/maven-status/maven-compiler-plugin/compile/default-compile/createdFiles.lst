@@ -1,0 +1,8 @@
+com/ecocuiaba/collection/dto/RatingRequest$RatingRequestBuilder.class
+com/ecocuiaba/user/dto/RegisterCompanyRequest$RegisterCompanyRequestBuilder.class
+com/ecocuiaba/user/dto/LoginRequest$LoginRequestBuilder.class
+com/ecocuiaba/collection/dto/CreateCollectionOrderRequest$CreateCollectionOrderRequestBuilder.class
+com/ecocuiaba/collection/dto/CompleteOrderRequest$CompleteOrderRequestBuilder.class
+com/ecocuiaba/user/dto/RegisterCitizenRequest$RegisterCitizenRequestBuilder.class
+com/ecocuiaba/company/dto/NearbyCompanyRequest$NearbyCompanyRequestBuilder.class
+com/ecocuiaba/company/dto/UpdateCompanyRequest$UpdateCompanyRequestBuilder.class
