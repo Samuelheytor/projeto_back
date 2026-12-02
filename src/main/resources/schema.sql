@@ -13,3 +13,5 @@ CREATE TABLE IF NOT EXISTS tentativa_quiz (
  realizada_em TIMESTAMP WITH TIME ZONE NOT NULL,
  CHECK (acertos >= 0 AND acertos <= total AND total > 0)
 );
+
+CREATE TABLE IF NOT EXISTS carga_inicial (versao INTEGER PRIMARY KEY);
