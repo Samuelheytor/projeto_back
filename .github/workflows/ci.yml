@@ -1,0 +1,33 @@
+name: CI ReciclaTec
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Compilar e testar
+        run: mvn -B -ntp clean verify
+      - name: Publicar relatório de testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-testes
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+      - name: Publicar aplicação executável
+        uses: actions/upload-artifact@v4
+        with:
+          name: reciclatec
+          path: target/reciclatec-1.0.0.jar
+          if-no-files-found: error
