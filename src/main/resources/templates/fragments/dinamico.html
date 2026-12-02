@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="pontos" aria-label="Diretório de pontos de coleta">
+  <form class="city-block" th:action="@{/pontos-coleta}" method="get">
+    <label for="cidade">Filtrar por cidade</label>
+    <select name="cidade" id="cidade">
+      <option value="" th:selected="${cidade == ''}">Todas as cidades</option>
+      <option value="Cuiabá" th:selected="${cidade == 'Cuiabá'}">Cuiabá</option>
+      <option value="Várzea Grande" th:selected="${cidade == 'Várzea Grande'}">Várzea Grande</option>
+    </select>
+    <button class="btn" type="submit">Consultar</button>
+  </form>
+  <p th:if="${#lists.isEmpty(pontos)}" role="status">Nenhum ponto encontrado.</p>
+  <div class="point-list">
+    <article class="point-card" th:each="p : ${pontos}">
+      <span class="point-type" th:text="${p.categoria}"></span>
+      <h3 th:text="${p.nome}"></h3>
+      <strong th:text="${p.cidade}"></strong>
+      <address th:text="${p.endereco}"></address>
+      <p th:text="${p.observacao}"></p>
+    </article>
+  </div>
+  <div class="point-service"><div><h3>Coleta programada para a região</h3><p>Consulte a EcoDescarte para confirmar a disponibilidade e o volume aceito.</p></div><a href="https://ecodescarte.com/" target="_blank" rel="noopener">Consultar coleta</a></div>
+  <p><a th:href="@{/admin/pontos}">Área de administração</a></p>
+</section>
+<section th:fragment="quiz" aria-label="Quiz de sustentabilidade">
+  <p th:if="${erro != null}" th:text="${erro}" role="alert"></p>
+  <div th:if="${resultado != null}" role="status" class="question">
+    <h2>Resultado</h2><p><strong th:text="|${resultado.acertos()}/${resultado.total()} acertos|"></strong></p>
+    <ol><li th:each="q,i : ${questoes}"><strong th:text="${resultado.corretas().get(i.index) ? 'Correta: ' : 'Incorreta: '}"></strong><span th:text="${q.enunciado()}"></span><p th:text="${q.explicacao()}"></p></li></ol>
+    <a class="btn" th:href="@{/quiz}">Tentar novamente</a>
+  </div>
+  <form th:if="${resultado == null}" th:action="@{/quiz}" method="post">
+    <fieldset class="question" th:each="q,i : ${questoes}">
+      <legend th:text="|${i.count}. ${q.enunciado()}|"></legend>
+      <div th:each="a,j : ${q.alternativas()}"><label><input type="radio" th:name="|q${i.index}|" th:value="${j.index}" required> <span th:text="${a}"></span></label></div>
+    </fieldset>
+    <button class="btn" type="submit">Enviar respostas</button>
+  </form>
+</section>
+</body></html>

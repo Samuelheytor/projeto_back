@@ -1,0 +1,18 @@
+<project name="reciclatec-frontend" default="prepare">
+  <property name="archive" location="Semana_15_24-11-2026.zip"/>
+  <property name="output" location="target/generated-resources/reciclatec"/>
+  <target name="prepare">
+    <delete dir="${output}"/>
+    <unzip src="${archive}" dest="${output}/original"/>
+    <copy todir="${output}/templates"><fileset dir="${output}/original/Semana_15" includes="*.html"/></copy>
+    <copy todir="${output}/static/assets"><fileset dir="${output}/original/Semana_15/assets"/></copy>
+    <copy file="${output}/original/Semana_15/README.md" tofile="${output}/static/creditos-interface.md"/>
+    <delete dir="${output}/original"/>
+    <replace dir="${output}/templates" includes="*.html" token='&lt;html lang="pt-BR"&gt;' value='&lt;html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"&gt;' encoding="UTF-8"/>
+    <replaceregexp match='(href|src)="(assets/[^" ]+)"' replace='\1="\2" th:\1="@{/\2}"' flags="g" encoding="UTF-8"><fileset dir="${output}/templates" includes="*.html"/></replaceregexp>
+    <replaceregexp match='href="([a-zA-Z0-9-]+)\.html"' replace='href="\1.html" th:href="@{/\1.html}"' flags="g" encoding="UTF-8"><fileset dir="${output}/templates" includes="*.html"/></replaceregexp>
+    <replaceregexp file="${output}/templates/pontos-coleta.html" match='(?s)&lt;div class="city-block"&gt;.*?&lt;div class="point-note"&gt;' replace='&lt;div th:replace="~{fragments/dinamico :: pontos}"&gt;&lt;/div&gt;&lt;div class="point-note"&gt;' encoding="UTF-8"/>
+    <replace file="${output}/templates/quiz.html" token='&lt;p&gt;Quiz indisponível.&lt;/p&gt;' value='&lt;div th:replace="~{fragments/dinamico :: quiz}"&gt;&lt;/div&gt;' encoding="UTF-8"/>
+    <replace dir="${output}/templates" includes="*.html" token="HTML, CSS e JavaScript • conteúdo educacional" value="Java, Spring Boot, Thymeleaf, HTML, CSS e JavaScript • conteúdo educacional" encoding="UTF-8"/>
+  </target>
+</project>
