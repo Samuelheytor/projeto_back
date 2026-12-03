@@ -4,6 +4,9 @@ import com.ecocuiaba.category.entity.Category;
 import com.ecocuiaba.category.repository.CategoryRepository;
 import com.ecocuiaba.collection.entity.CollectionOrder;
 import com.ecocuiaba.collection.repository.CollectionOrderRepository;
+import com.ecocuiaba.collection.repository.CollectionStatusHistoryRepository;
+import java.math.BigDecimal;
+import java.time.Duration;
 import com.ecocuiaba.company.entity.Company;
 import com.ecocuiaba.company.repository.CompanyRepository;
 import com.ecocuiaba.report.dto.ReportResponse;
@@ -24,6 +27,7 @@ public class ReportService {
     private final CollectionOrderRepository orderRepository;
     private final CategoryRepository categoryRepository;
     private final CompanyRepository companyRepository;
+    private final CollectionStatusHistoryRepository historyRepository;
 
     @Transactional(readOnly = true)
     public ReportResponse getOrdersByStatus() {
@@ -44,8 +48,8 @@ public class ReportService {
         Map<String, Object> data = new HashMap<>();
         List<Category> categories = categoryRepository.findAll();
         for (Category category : categories) {
-            Double weight = orderRepository.sumWeightByCategory(category.getId());
-            data.put(category.getCode(), weight != null ? weight : 0.0);
+            BigDecimal weight = orderRepository.sumWeightByCategory(category.getId());
+            data.put(category.getCode(), weight != null ? weight : BigDecimal.ZERO);
         }
         return ReportResponse.builder()
                 .reportType("WASTE_BY_CATEGORY")
@@ -59,8 +63,8 @@ public class ReportService {
         Map<String, Object> data = new HashMap<>();
         List<Company> companies = companyRepository.findAll();
         for (Company company : companies) {
-            Double weight = orderRepository.sumWeightByCompany(company.getId());
-            data.put(company.getCorporateName(), weight != null ? weight : 0.0);
+            BigDecimal weight = orderRepository.sumWeightByCompany(company.getId());
+            data.put(company.getCorporateName(), weight != null ? weight : BigDecimal.ZERO);
         }
         return ReportResponse.builder()
                 .reportType("WASTE_BY_COMPANY")
@@ -71,10 +75,14 @@ public class ReportService {
 
     @Transactional(readOnly = true)
     public ReportResponse getCollectionEfficiency() {
-        // Simplificado: tempo médio REQUESTED -> COMPLETED
+        var durations = historyRepository.findByToStatus(CollectionStatus.COMPLETED).stream()
+                .filter(h -> h.getChangedAt() != null && h.getOrder().getCreatedAt() != null)
+                .mapToDouble(h -> Duration.between(h.getOrder().getCreatedAt(), h.getChangedAt()).toMillis() / 3600000.0)
+                .filter(hours -> hours >= 0)
+                .summaryStatistics();
         Map<String, Object> data = new HashMap<>();
-        data.put("description", "Average time from REQUESTED to COMPLETED (in hours)");
-        data.put("note", "Implementation requires date diff aggregation - placeholder");
+        data.put("completedOrders", durations.getCount());
+        data.put("averageHours", durations.getCount() == 0 ? null : durations.getAverage());
         return ReportResponse.builder()
                 .reportType("COLLECTION_EFFICIENCY")
                 .data(data)

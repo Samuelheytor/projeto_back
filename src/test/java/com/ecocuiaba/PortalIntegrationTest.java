@@ -38,6 +38,7 @@ class PortalIntegrationTest {
         String citizen=token("/auth/register/citizen",Map.of("email","citizen-test@example.invalid","password","test-password-123","fullName","Cidadão Teste"));
         mvc.perform(get("/users/me").header("Authorization","Bearer "+citizen)).andExpect(status().isOk());
         mvc.perform(get("/admin/companies").header("Authorization","Bearer "+citizen)).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/reports/orders-by-status").header("Authorization","Bearer "+citizen)).andExpect(status().isForbidden());
     }
 
     @Test void completeCollectionFlow() throws Exception {
@@ -69,5 +70,8 @@ class PortalIntegrationTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("COMPLETED"));
         mvc.perform(post("/collection-orders/"+id+"/rating").header("Authorization","Bearer "+citizen).contentType(MediaType.APPLICATION_JSON).content("{\"score\":5}"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.rating.score").value(5));
+        mvc.perform(get("/admin/reports/orders-by-status").header("Authorization","Bearer "+admin)).andExpect(status().isOk()).andExpect(jsonPath("$.data.data.COMPLETED").value(1));
+        mvc.perform(get("/admin/reports/waste-by-company").header("Authorization","Bearer "+admin)).andExpect(status().isOk()).andExpect(jsonPath("$.data.data[\'Coletora fictícia de teste\']").value(2.5));
+        mvc.perform(get("/admin/reports/collection-efficiency").header("Authorization","Bearer "+admin)).andExpect(status().isOk()).andExpect(jsonPath("$.data.data.completedOrders").value(1));
     }
 }

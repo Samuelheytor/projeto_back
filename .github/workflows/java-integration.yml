@@ -19,3 +19,18 @@ jobs:
         run: mvn -B test
       - name: Package
         run: mvn -B -DskipTests package
+      - name: Check JavaScript and packaged server
+        run: |
+          node --check frontend/assets/js/script.js
+          node --check frontend/assets/js/servicos.js
+          java -jar target/ecocuiaba-api-1.0.0-SNAPSHOT.jar --spring.profiles.active=dev > /tmp/reciclatec.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/reciclatec.log | tail -60' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/api/categories > /tmp/categories.json; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8080/api/servicos.html | grep -q 'categorias disponíveis'
+          curl -fsS http://localhost:8080/api/index.html | grep -q 'Recicla Tec'
+          curl -fsS http://localhost:8080/api/assets/css/style.css > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/users/me)" = 401
