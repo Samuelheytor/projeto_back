@@ -15,12 +15,12 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const parent = btn.parentElement;
-      document.querySelectorAll('.nav-dropdown.open').forEach(x => { if(x!==parent) x.classList.remove('open'); });
+      document.querySelectorAll('.nav-dropdown.open').forEach(x => { if(x!==parent){x.classList.remove('open');x.querySelector('button')?.setAttribute('aria-expanded','false');} });
       parent.classList.toggle('open');
       btn.setAttribute('aria-expanded', parent.classList.contains('open') ? 'true':'false');
     });
   });
-  document.addEventListener('click', () => document.querySelectorAll('.nav-dropdown.open').forEach(x=>x.classList.remove('open')));
+  document.addEventListener('click', () => document.querySelectorAll('.nav-dropdown.open').forEach(x=>{x.classList.remove('open');x.querySelector('button')?.setAttribute('aria-expanded','false');}));
 
   const progress = document.querySelector('.progress-bar');
   const backTop = document.querySelector('.back-top');
@@ -50,8 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll('.checklist input[type="checkbox"]').forEach(box => {
     const key='reciclatec-'+(box.id||box.name);
-    box.checked=localStorage.getItem(key)==='1';
-    box.addEventListener('change',()=>localStorage.setItem(key,box.checked?'1':'0'));
+    try{box.checked=localStorage.getItem(key)==='1';}catch(e){/* armazenamento opcional */}
+    box.addEventListener('change',()=>{try{localStorage.setItem(key,box.checked?'1':'0');}catch(e){/* armazenamento opcional */}});
   });
 
   const quiz = document.querySelector('[data-quiz]');

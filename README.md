@@ -32,5 +32,6 @@ O GitHub Actions registra testes e compilação. Consulte os resultados do commi
 - [Integração e execução](frontend/INTEGRACAO.md)
 - [Requisitos, DER, MVC, casos de uso e avaliação](docs/BAREMA-RECICLATEC.md)
 - [Créditos e páginas educativas](frontend/README.md)
+- [Roteiro de apresentação, legislação e limites da entrega](docs/ENTREGA.md)
 
 O uso com PostgreSQL requer o segredo JWT_SECRET no ambiente e as migrações Flyway. Consulte a documentação de integração. O ambiente de desenvolvimento não deve ser exposto publicamente.
