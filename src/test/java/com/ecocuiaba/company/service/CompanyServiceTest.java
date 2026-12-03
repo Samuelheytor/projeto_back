@@ -110,14 +110,14 @@ class CompanyServiceTest {
                 .radiusKm(20.0)
                 .build();
 
-        when(companyRepository.findApprovedNearby(any(), anyDouble()))
+        when(companyRepository.findApprovedNearby(anyDouble(), anyDouble(), anyDouble()))
                 .thenReturn(Collections.singletonList(company));
 
         var result = companyService.findNearby(request);
 
         assertEquals(1, result.size());
         assertEquals(company.getId(), result.get(0).getId());
-        verify(companyRepository).findApprovedNearby(any(), anyDouble());
+        verify(companyRepository).findApprovedNearby(anyDouble(), anyDouble(), anyDouble());
     }
 
     @Test
@@ -129,13 +129,13 @@ class CompanyServiceTest {
                 .categoryId(1L)
                 .build();
 
-        when(companyRepository.findApprovedNearbyByCategory(any(), anyDouble(), anyLong()))
+        when(companyRepository.findApprovedNearbyByCategory(anyDouble(), anyDouble(), anyDouble(), anyLong()))
                 .thenReturn(Collections.singletonList(company));
 
         var result = companyService.findNearby(request);
 
         assertEquals(1, result.size());
-        verify(companyRepository).findApprovedNearbyByCategory(any(), anyDouble(), anyLong());
+        verify(companyRepository).findApprovedNearbyByCategory(anyDouble(), anyDouble(), anyDouble(), anyLong());
     }
 
     @Test

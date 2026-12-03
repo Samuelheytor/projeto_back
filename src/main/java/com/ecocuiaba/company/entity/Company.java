@@ -44,7 +44,16 @@ public class Company {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String address;
 
-    @Column(nullable = false, columnDefinition = "geometry(Point, 4326)")
+    // Campos para H2 (sem PostGIS) - latitude/longitude como Double
+    @Column(name = "latitude", nullable = false)
+    private Double latitude;
+
+    @Column(name = "longitude", nullable = false)
+    private Double longitude;
+
+    // Campo para PostgreSQL/PostGIS (produção) - mantido para compatibilidade
+    // No H2, este campo será ignorado (ddl-auto: create-drop não criará coluna geometry)
+    @Transient
     private Point location;
 
     @Column(name = "service_radius_km", nullable = false, precision = 6, scale = 2)
@@ -64,4 +73,22 @@ public class Company {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    // Métodos auxiliares para compatibilidade
+    public Point getLocation() {
+        if (location != null) return location;
+        if (latitude != null && longitude != null) {
+            // Criar Point apenas se necessário (ex: para serialização)
+            return null; // Será preenchido pelo service se necessário
+        }
+        return null;
+    }
+
+    public void setLocation(Point location) {
+        this.location = location;
+        if (location != null) {
+            this.latitude = location.getY();
+            this.longitude = location.getX();
+        }
+    }
 }

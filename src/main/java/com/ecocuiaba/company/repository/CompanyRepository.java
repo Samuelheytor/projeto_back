@@ -2,7 +2,6 @@ package com.ecocuiaba.company.repository;
 
 import com.ecocuiaba.company.entity.Company;
 import com.ecocuiaba.shared.enums.CompanyStatus;
-import org.locationtech.jts.geom.Point;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -25,21 +24,33 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
     @Query("SELECT c FROM Company c JOIN FETCH c.user WHERE c.id = :id")
     Optional<Company> findByIdWithUser(@Param("id") Long id);
 
-    // Busca geoespacial: empresas aprovadas com licença válida dentro do raio
+    // Busca geoespacial usando Haversine formula (funciona tanto no H2 quanto PostgreSQL)
+    // :lat e :lon são a latitude/longitude do ponto de referência
+    // :radiusKm é o raio em quilômetros
     @Query(value = """
             SELECT c.* FROM company c
             JOIN environmental_license el ON el.company_id = c.id
             WHERE c.status = 'APPROVED'
               AND el.status = 'VALID'
               AND el.expiry_date > CURRENT_DATE
-              AND ST_DWithin(c.location, :point, :radiusMeters)
-            ORDER BY ST_Distance(c.location, :point)
+              AND (
+                  6371 * acos(
+                      cos(radians(:lat)) * cos(radians(c.latitude)) * cos(radians(c.longitude) - radians(:lon)) +
+                      sin(radians(:lat)) * sin(radians(c.latitude))
+                  )
+              ) <= :radiusKm
+            ORDER BY (
+                  6371 * acos(
+                      cos(radians(:lat)) * cos(radians(c.latitude)) * cos(radians(c.longitude) - radians(:lon)) +
+                      sin(radians(:lat)) * sin(radians(c.latitude))
+                  )
+              )
             """, nativeQuery = true)
-    List<Company> findApprovedNearby(@Param("point") Point point, @Param("radiusMeters") Double radiusMeters);
+    List<Company> findApprovedNearby(@Param("lat") Double lat, @Param("lon") Double lon, @Param("radiusKm") Double radiusKm);
 
     // Busca geoespacial com filtro de categoria
     @Query(value = """
-            SELECT DISTINCT c.*, ST_Distance(c.location, :point) as distance FROM company c
+            SELECT DISTINCT c.* FROM company c
             JOIN environmental_license el ON el.company_id = c.id
             JOIN company_category cc ON cc.company_id = c.id
             WHERE c.status = 'APPROVED'
@@ -47,10 +58,20 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
               AND el.expiry_date > CURRENT_DATE
               AND cc.category_id = :categoryId
               AND cc.accepted = true
-              AND ST_DWithin(c.location, :point, :radiusMeters)
-            ORDER BY distance
+              AND (
+                  6371 * acos(
+                      cos(radians(:lat)) * cos(radians(c.latitude)) * cos(radians(c.longitude) - radians(:lon)) +
+                      sin(radians(:lat)) * sin(radians(c.latitude))
+                  )
+              ) <= :radiusKm
+            ORDER BY (
+                  6371 * acos(
+                      cos(radians(:lat)) * cos(radians(c.latitude)) * cos(radians(c.longitude) - radians(:lon)) +
+                      sin(radians(:lat)) * sin(radians(c.latitude))
+                  )
+              )
             """, nativeQuery = true)
-    List<Company> findApprovedNearbyByCategory(@Param("point") Point point, @Param("radiusMeters") Double radiusMeters, @Param("categoryId") Long categoryId);
+    List<Company> findApprovedNearbyByCategory(@Param("lat") Double lat, @Param("lon") Double lon, @Param("radiusKm") Double radiusKm, @Param("categoryId") Long categoryId);
 
     // Para admin: listar todas com paginação e filtros
     @Query("SELECT c FROM Company c JOIN FETCH c.user WHERE (:status IS NULL OR c.status = :status) ORDER BY c.createdAt DESC")

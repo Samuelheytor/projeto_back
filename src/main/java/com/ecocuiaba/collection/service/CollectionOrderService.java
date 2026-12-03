@@ -52,13 +52,10 @@ public class CollectionOrderService {
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category", "id", request.getCategoryId()));
 
-        // Buscar empresas elegíveis próximas
-        GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
-        Point pickupLocation = geometryFactory.createPoint(new Coordinate(request.getLongitude(), request.getLatitude()));
-
+        // Buscar empresas elegíveis próximas (usando lat/lon diretos)
         List<Company> eligibleCompanies = companyRepository.findApprovedNearbyByCategory(
-                pickupLocation,
-                50000.0, // 50km default search radius for matching
+                request.getLatitude(), request.getLongitude(),
+                50.0, // 50km default search radius for matching
                 request.getCategoryId()
         );
 
@@ -72,7 +69,8 @@ public class CollectionOrderService {
                 .citizen(userService.getCurrentUser())
                 .company(assignedCompany)
                 .category(category)
-                .pickupLocation(pickupLocation)
+                .pickupLatitude(request.getLatitude())
+                .pickupLongitude(request.getLongitude())
                 .pickupAddress(request.getPickupAddress())
                 .preferredDate(request.getPreferredDate() != null ? Instant.parse(request.getPreferredDate()) : null)
                 .status(CollectionStatus.REQUESTED)
@@ -282,6 +280,25 @@ public class CollectionOrderService {
         List<CollectionStatusHistory> history = historyRepository.findByOrderIdOrderByChangedAtAsc(order.getId());
         Rating rating = ratingRepository.findByOrderId(order.getId()).orElse(null);
 
+        // Usar latitude/longitude diretos (funciona tanto H2 quanto PostGIS)
+        Double pickupLat = order.getPickupLatitude();
+        Double pickupLon = order.getPickupLongitude();
+        if (pickupLat == null && order.getPickupLocation() != null) {
+            pickupLat = order.getPickupLocation().getY();
+            pickupLon = order.getPickupLocation().getX();
+        }
+
+        Double companyLat = null;
+        Double companyLon = null;
+        if (order.getCompany() != null) {
+            companyLat = order.getCompany().getLatitude();
+            companyLon = order.getCompany().getLongitude();
+            if (companyLat == null && order.getCompany().getLocation() != null) {
+                companyLat = order.getCompany().getLocation().getY();
+                companyLon = order.getCompany().getLocation().getX();
+            }
+        }
+
         return CollectionOrderResponse.builder()
                 .id(order.getId())
                 .citizen(order.getCitizen() != null ? UserProfileResponse.builder()
@@ -299,8 +316,8 @@ public class CollectionOrderService {
                         .cnpj(order.getCompany().getCnpj())
                         .tradeName(order.getCompany().getTradeName())
                         .address(order.getCompany().getAddress())
-                        .latitude(order.getCompany().getLocation().getY())
-                        .longitude(order.getCompany().getLocation().getX())
+                        .latitude(companyLat)
+                        .longitude(companyLon)
                         .serviceRadiusKm(order.getCompany().getServiceRadiusKm())
                         .status(order.getCompany().getStatus())
                         .rejectionReason(order.getCompany().getRejectionReason())
@@ -314,8 +331,8 @@ public class CollectionOrderService {
                         .iconUrl(order.getCategory().getIconUrl())
                         .createdAt(order.getCategory().getCreatedAt())
                         .build() : null)
-                .latitude(order.getPickupLocation().getY())
-                .longitude(order.getPickupLocation().getX())
+                .latitude(pickupLat)
+                .longitude(pickupLon)
                 .pickupAddress(order.getPickupAddress())
                 .preferredDate(order.getPreferredDate())
                 .status(order.getStatus())

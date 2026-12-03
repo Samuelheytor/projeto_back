@@ -1,0 +1,109 @@
+# Como rodar o projeto EcoCuiabá API
+
+## Opção 1: Desenvolvimento Local (Sem Docker) - RECOMENDADO
+
+### Pré-requisitos
+- Java 17+
+- Maven 3.9+
+
+### Passos
+
+1. **Compilar e rodar com perfil local (H2 em memória):**
+   ```bash
+   mvn spring-boot:run -Dspring-boot.run.profiles=local
+   ```
+
+2. **Ou compilar primeiro e depois rodar o JAR:**
+   ```bash
+   mvn clean package -DskipTests
+   java -jar -Dspring.profiles.active=local target/ecocuiaba-api-1.0.0-SNAPSHOT.jar
+   ```
+
+3. **Acessar a aplicação:**
+   - Swagger UI: http://localhost:8080/api/swagger-ui.html
+   - API Docs: http://localhost:8080/api/v3/api-docs
+   - H2 Console: http://localhost:8080/api/h2-console
+     - JDBC URL: `jdbc:h2:mem:ecocuiaba`
+     - Username: `sa`
+     - Password: (vazio)
+     - **Nota:** O H2 Console já está configurado para permitir acesso sem autenticação (perfil `local`).
+
+---
+
+## Opção 2: Com Docker (Produção/PostgreSQL + PostGIS)
+
+### Pré-requisitos
+- Docker
+- Docker Compose
+
+### Passos
+
+1. **Subir containers:**
+   ```bash
+   docker-compose up -d
+   ```
+
+2. **Acessar a aplicação:**
+   - Swagger UI: http://localhost:8080/api/swagger-ui.html
+
+---
+
+## Opção 3: PostgreSQL Local (Sem Docker, mas com PostgreSQL instalado)
+
+### Pré-requisitos
+- Java 17+
+- Maven 3.9+
+- PostgreSQL 15+ com extensão PostGIS 3.4+
+
+### Configuração do banco
+```sql
+CREATE DATABASE ecocuiaba;
+CREATE USER ecocuiaba WITH PASSWORD 'ecocuiaba';
+GRANT ALL PRIVILEGES ON DATABASE ecocuiaba TO ecocuiaba;
+\c ecocuiaba
+CREATE EXTENSION postgis;
+```
+
+### Passos
+
+1. **Configurar variáveis de ambiente (opcional - usa defaults do application.yml):**
+   ```bash
+   export DB_USERNAME=ecocuiaba
+   export DB_PASSWORD=ecocuiaba
+   export JWT_SECRET=sua-chave-secreta-super-segura-com-pelo-menos-256-bits-para-hs256
+   ```
+
+2. **Rodar a aplicação:**
+   ```bash
+   mvn spring-boot:run
+   ```
+   Ou:
+   ```bash
+   mvn clean package -DskipTests
+   java -jar target/ecocuiaba-api-1.0.0-SNAPSHOT.jar
+   ```
+
+3. **Acessar a aplicação:**
+   - Swagger UI: http://localhost:8080/api/swagger-ui.html
+
+---
+
+## Notas Importantes
+
+- **Perfil `local`**: Usa H2 em memória com H2GIS para suporte a geolocalização. Os dados são perdidos ao reiniciar.
+- **Perfil `docker`**: Usa PostgreSQL + PostGIS via Docker Compose. Dados persistem em volume.
+- **Perfil padrão**: Usa PostgreSQL local (localhost:5432). Requer PostgreSQL com PostGIS instalado.
+
+## Executar Testes
+
+```bash
+mvn test
+```
+
+## Build para Produção
+
+```bash
+mvn clean package -DskipTests
+```
+
+O JAR será gerado em `target/ecocuiaba-api-1.0.0-SNAPSHOT.jar`.

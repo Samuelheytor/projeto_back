@@ -41,15 +41,15 @@ public class CompanyService {
 
     @Transactional(readOnly = true)
     public List<CompanyResponse> findNearby(NearbyCompanyRequest request) {
-        GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
-        Point point = geometryFactory.createPoint(new Coordinate(request.getLongitude(), request.getLatitude()));
-        Double radiusMeters = request.getRadiusKm() * 1000;
+        Double radiusKm = request.getRadiusKm();
 
         List<Company> companies;
         if (request.getCategoryId() != null) {
-            companies = companyRepository.findApprovedNearbyByCategory(point, radiusMeters, request.getCategoryId());
+            companies = companyRepository.findApprovedNearbyByCategory(
+                    request.getLatitude(), request.getLongitude(), radiusKm, request.getCategoryId());
         } else {
-            companies = companyRepository.findApprovedNearby(point, radiusMeters);
+            companies = companyRepository.findApprovedNearby(
+                    request.getLatitude(), request.getLongitude(), radiusKm);
         }
 
         return companies.stream().map(this::mapToResponse).toList();
@@ -90,6 +90,9 @@ public class CompanyService {
             criticalChange = true;
         }
         if (request.getLatitude() != null && request.getLongitude() != null) {
+            company.setLatitude(request.getLatitude());
+            company.setLongitude(request.getLongitude());
+            // Também atualizar o Point para compatibilidade com PostGIS
             GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
             Point location = geometryFactory.createPoint(new Coordinate(request.getLongitude(), request.getLatitude()));
             company.setLocation(location);
@@ -144,14 +147,22 @@ public class CompanyService {
         EnvironmentalLicense license = licenseRepository.findByCompanyId(company.getId()).orElse(null);
         List<CompanyCategory> companyCategories = companyCategoryRepository.findByCompanyId(company.getId());
 
+        // Usar latitude/longitude diretos (funciona tanto H2 quanto PostGIS)
+        Double latitude = company.getLatitude();
+        Double longitude = company.getLongitude();
+        if (latitude == null && company.getLocation() != null) {
+            latitude = company.getLocation().getY();
+            longitude = company.getLocation().getX();
+        }
+
         return CompanyResponse.builder()
                 .id(company.getId())
                 .corporateName(company.getCorporateName())
                 .cnpj(company.getCnpj())
                 .tradeName(company.getTradeName())
                 .address(company.getAddress())
-                .latitude(company.getLocation().getY())
-                .longitude(company.getLocation().getX())
+                .latitude(latitude)
+                .longitude(longitude)
                 .serviceRadiusKm(company.getServiceRadiusKm())
                 .status(company.getStatus())
                 .rejectionReason(company.getRejectionReason())

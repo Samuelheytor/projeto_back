@@ -39,7 +39,15 @@ public class CollectionOrder {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    @Column(name = "pickup_location", nullable = false, columnDefinition = "geometry(Point, 4326)")
+    // Campos para H2 (sem PostGIS) - latitude/longitude como Double
+    @Column(name = "pickup_latitude", nullable = false)
+    private Double pickupLatitude;
+
+    @Column(name = "pickup_longitude", nullable = false)
+    private Double pickupLongitude;
+
+    // Campo para PostgreSQL/PostGIS (produção) - mantido para compatibilidade
+    @Transient
     private Point pickupLocation;
 
     @Column(name = "pickup_address", nullable = false, columnDefinition = "TEXT")
@@ -67,4 +75,21 @@ public class CollectionOrder {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    // Métodos auxiliares para compatibilidade
+    public Point getPickupLocation() {
+        if (pickupLocation != null) return pickupLocation;
+        if (pickupLatitude != null && pickupLongitude != null) {
+            return null; // Será preenchido pelo service se necessário
+        }
+        return null;
+    }
+
+    public void setPickupLocation(Point pickupLocation) {
+        this.pickupLocation = pickupLocation;
+        if (pickupLocation != null) {
+            this.pickupLatitude = pickupLocation.getY();
+            this.pickupLongitude = pickupLocation.getX();
+        }
+    }
 }

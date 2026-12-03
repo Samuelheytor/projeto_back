@@ -128,7 +128,7 @@ class CollectionOrderServiceTest {
 
         when(userService.getCurrentUser()).thenReturn(citizen);
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-        when(companyRepository.findApprovedNearbyByCategory(any(), anyDouble(), anyLong()))
+        when(companyRepository.findApprovedNearbyByCategory(anyDouble(), anyDouble(), anyDouble(), anyLong()))
                 .thenReturn(Collections.singletonList(company));
         when(orderRepository.save(any(CollectionOrder.class))).thenAnswer(inv -> inv.getArgument(0));
         when(historyRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
