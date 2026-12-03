@@ -12,6 +12,7 @@ Objetivo: orientar o descarte de resíduos eletrônicos e facilitar o acesso a e
 | RF04 | Solicitar e acompanhar coleta | CollectionOrderController, CollectionOrderService |
 | RF05 | Aceitar, iniciar, concluir, cancelar e avaliar coletas | CollectionOrderService |
 | RF06 | Aprovar, recusar e suspender empresas | AdminCompanyController |
+| RF08 | Cadastrar, editar, remover e consultar pontos de coleta | CollectionPointController, CollectionPointService |
 | RF07 | Consultar indicadores de coleta | ReportController, ReportService |
 | RNF01 | Validar entradas no cliente e servidor | HTML, Jakarta Validation |
 | RNF02 | Proteger credenciais e endpoints | Spring Security, BCrypt, JWT |
@@ -21,7 +22,7 @@ Objetivo: orientar o descarte de resíduos eletrônicos e facilitar o acesso a e
 Entrevistas e aceite de stakeholders: pendentes de comprovação pela equipe.
 
 ## 3.2 Modelagem de dados
-As chaves e restrições são implementadas em src/main/resources/db/migration/V1__init_schema.sql e V2__coordinate_columns.sql. O H2 utiliza as entidades JPA.
+As chaves e restrições são implementadas em src/main/resources/db/migration/V1__init_schema.sql, V2__coordinate_columns.sql e V3__collection_points.sql. O H2 utiliza as entidades JPA.
 
 ```mermaid
 erDiagram
@@ -29,6 +30,9 @@ erDiagram
   ROLE ||--o{ USER_ROLE : associa
   USER ||--o| COMPANY : representa
   COMPANY ||--o| ENVIRONMENTAL_LICENSE : possui
+  COMPANY ||--o{ COLLECTION_POINT : mantém
+  COLLECTION_POINT ||--o{ POINT_CATEGORY : aceita
+  CATEGORY ||--o{ POINT_CATEGORY : classifica
   COMPANY ||--o{ COMPANY_CATEGORY : aceita
   CATEGORY ||--o{ COMPANY_CATEGORY : classifica
   USER ||--o{ COLLECTION_ORDER : solicita
@@ -40,7 +44,7 @@ erDiagram
   USER ||--o{ RATING : avalia
 ```
 
-Modelo relacional: USER(id, email único); ROLE(id, name único); USER_ROLE(user_id, role_id); COMPANY(id, user_id único, cnpj único, latitude, longitude); ENVIRONMENTAL_LICENSE(id, company_id único); CATEGORY(id, code único); COMPANY_CATEGORY(id, company_id, category_id); COLLECTION_ORDER(id, citizen_id, company_id opcional, category_id, status); COLLECTION_STATUS_HISTORY(id, order_id, changed_by); RATING(id, order_id único, citizen_id). A migração V2 preserva colunas geográficas anteriores e adiciona coordenadas numéricas.
+Modelo relacional: USER(id, email único); ROLE(id, name único); USER_ROLE(user_id, role_id); COMPANY(id, user_id único, cnpj único, latitude, longitude); ENVIRONMENTAL_LICENSE(id, company_id único); CATEGORY(id, code único); COMPANY_CATEGORY(id, company_id, category_id); COLLECTION_ORDER(id, citizen_id, company_id opcional, category_id, status); COLLECTION_STATUS_HISTORY(id, order_id, changed_by); RATING(id, order_id único, citizen_id); COLLECTION_POINT(id, company_id, nome, endereço, bairro, cidade, horário, modalidade, ativo); POINT_CATEGORY(point_id, category_id). A migração V2 preserva colunas geográficas anteriores e adiciona coordenadas numéricas.
 
 ## 3.3 Arquitetura MVC e classes de domínio
 ```mermaid
@@ -59,6 +63,8 @@ classDiagram
   User "*" -- "*" Role
   User "1" -- "0..1" Company
   Company "1" -- "0..1" EnvironmentalLicense
+  Company "1" -- "*" CollectionPoint
+  CollectionPoint "*" -- "*" Category
   Company "1" -- "*" CompanyCategory
   Category "1" -- "*" CompanyCategory
   User "1" -- "*" CollectionOrder : cidadão
@@ -77,7 +83,9 @@ flowchart LR
   V --> B[Buscar coletoras]
   V --> C[Cadastro e login]
   CI[Cidadão] --> P[Solicitar / consultar / cancelar / avaliar coleta]
-  EM[Empresa] --> G[Aceitar / recusar / iniciar / concluir]
+  EM[Empresa] --> CP[Gerenciar pontos de coleta]
+  V --> BP[Pesquisar pontos por bairro e categoria]
+  EM --> G[Aceitar / recusar / iniciar / concluir]
   AD[Administrador] --> AP[Aprovar / recusar / suspender empresa]
   AD --> R[Consultar relatórios]
 ```
@@ -90,6 +98,7 @@ flowchart LR
 | UC04 Gerenciar coleta | Empresa atribuída | REQUESTED → ACCEPTED → IN_PROGRESS → COMPLETED; registrar histórico, peso e quantidade |
 | UC05 Cancelar/avaliar | Cidadão proprietário | Cancelar nos estados permitidos ou avaliar uma coleta concluída uma única vez |
 | UC06 Aprovar empresa | Administrador | Verificar licença e aprovar/recusar/suspender |
+| UC08 Pontos de coleta | Empresa autenticada | Cadastrar, editar e excluir pontos próprios; visitante consulta pontos ativos de empresas aprovadas e licenciadas |
 | UC07 Relatórios | Administrador | Consultar contagens, peso e duração média de coletas concluídas |
 
 ## 3.5 Implementação Back-End

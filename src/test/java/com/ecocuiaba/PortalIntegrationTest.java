@@ -58,6 +58,13 @@ class PortalIntegrationTest {
         org.junit.jupiter.api.Assertions.assertTrue(companyId>0);
         mvc.perform(put("/admin/companies/"+companyId+"/approve").header("Authorization","Bearer "+admin)).andExpect(status().isOk());
         mvc.perform(get("/companies/nearby").param("latitude","-15.60").param("longitude","-56.10").param("radiusKm","10").param("categoryId",String.valueOf(category))).andExpect(status().isOk()).andExpect(jsonPath("$.data[0].id").value(companyId));
+        var pointData=Map.of("name","Ponto fictício","address","Rua fictícia, 100","neighborhood","Centro","city","Cuiabá","phone","6500000000","openingHours","Segunda a sexta","serviceMode","BOTH","categoryIds",java.util.List.of(category),"active",true);
+        JsonNode point=json.readTree(mvc.perform(post("/collection-points").header("Authorization","Bearer "+company).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(pointData)))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+        long pointId=point.path("id").asLong();
+        mvc.perform(get("/collection-points").param("q","Centro").param("categoryId",String.valueOf(category))).andExpect(status().isOk()).andExpect(jsonPath("$.data[0].id").value(pointId));
+        mvc.perform(get("/collection-points/me").header("Authorization","Bearer "+company)).andExpect(status().isOk()).andExpect(jsonPath("$.data[0].name").value("Ponto fictício"));
+        mvc.perform(put("/collection-points/"+pointId).header("Authorization","Bearer "+company).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(pointData))).andExpect(status().isOk());
         String citizen=token("/auth/register/citizen",Map.of("email","flow-test@example.invalid","password","test-password-123","fullName","Cidadão Fluxo"));
         JsonNode order=json.readTree(mvc.perform(post("/collection-orders").header("Authorization","Bearer "+citizen).contentType(MediaType.APPLICATION_JSON)
             .content(json.writeValueAsString(Map.of("categoryId",category,"latitude",-15.60,"longitude",-56.10,"pickupAddress","Endereço de teste"))))
@@ -72,6 +79,9 @@ class PortalIntegrationTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.rating.score").value(5));
         mvc.perform(get("/admin/reports/orders-by-status").header("Authorization","Bearer "+admin)).andExpect(status().isOk()).andExpect(jsonPath("$.data.data.COMPLETED").value(1));
         mvc.perform(get("/admin/reports/waste-by-company").header("Authorization","Bearer "+admin)).andExpect(status().isOk()).andExpect(jsonPath("$.data.data[\'Coletora fictícia de teste\']").value(2.5));
+        mvc.perform(delete("/collection-points/"+pointId).header("Authorization","Bearer "+citizen)).andExpect(status().isForbidden());
+        mvc.perform(delete("/collection-points/"+pointId).header("Authorization","Bearer "+company)).andExpect(status().isOk());
+        mvc.perform(get("/collection-points").param("q","Centro")).andExpect(status().isOk()).andExpect(jsonPath("$.data").isEmpty());
         mvc.perform(get("/admin/reports/collection-efficiency").header("Authorization","Bearer "+admin)).andExpect(status().isOk()).andExpect(jsonPath("$.data.data.completedOrders").value(1));
     }
 }

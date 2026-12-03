@@ -10,7 +10,7 @@ Acesse http://localhost:8080/api/index.html. Para demonstrar administração, de
 1. Problema: resíduos de eletrônicos, riscos ambientais e necessidade de logística reversa. Apresente o portal e a página de legislação.
 2. Interface: mostre navegação, pontos de descarte informativos, quiz e serviços.
 3. Arquitetura: navegador, Spring MVC/Thymeleaf, API REST, camada service, repository JPA e banco. Mostre o DER e casos de uso em BAREMA-RECICLATEC.md.
-4. Demonstração: cadastrar empresa fictícia e categoria; entrar como administrador para aprová-la; cadastrar cidadão; pesquisar por coordenadas próximas; solicitar coleta; como empresa, aceitar, iniciar e concluir; cidadão avalia. Os formulários usam a API real.
+4. Demonstração: cadastrar empresa fictícia e selecionar categorias; cadastrar ponto com horário e modalidade; entrar como administrador para aprová-la; cadastrar cidadão; pesquisar por coordenadas próximas; solicitar coleta; como empresa, aceitar, iniciar e concluir; cidadão avalia. Os formulários usam a API real.
 5. Relatórios: administrador visualiza quantidade por status, massa por categoria e empresa, tempo médio.
 6. Evidências: histórico de commits, PR nº 2, GitHub Actions e testes automatizados. Distinguir testes de interface, API e banco. Não apresentar testes ainda não aprovados como concluídos.
 
@@ -24,7 +24,7 @@ A aplicação é um protótipo acadêmico, não emite licenças, não garante co
 
 ### Escopo e limitações
 
-O artigo de fundamentação EcoCuiabá já prevê Java 17, Spring Boot, PostgreSQL e PostGIS opcional. A versão atual usa a localização da empresa cadastrada como referência para busca; a página de pontos de coleta é informativa, não um CRUD de múltiplos pontos por empresa. Informações operacionais como horário e modalidade de atendimento por ponto, busca textual por bairro e gestão administrativa de categorias não são cobertas integralmente pelo MVP atual. Não declarar essas extensões concluídas.
+O artigo de fundamentação EcoCuiabá já prevê Java 17, Spring Boot, PostgreSQL e PostGIS opcional. A versão mantém a busca por coordenadas da empresa para solicitações residenciais. A área de serviços inclui CRUD de múltiplos pontos por empresa, pesquisa textual por bairro/endereço/cidade e filtro por categoria, telefone e horários, usando a migração V3. A aprovação administrativa e licença válida são pré-requisitos para exibição pública. A gestão administrativa de categorias permanece uma extensão; as categorias iniciais são cadastradas automaticamente.
 
 ### Conferência acadêmica
 
