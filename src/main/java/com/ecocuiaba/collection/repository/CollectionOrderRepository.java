@@ -35,8 +35,8 @@ public interface CollectionOrderRepository extends JpaRepository<CollectionOrder
     Long countByStatus(@Param("status") CollectionStatus status);
 
     @Query("SELECT SUM(o.weightKg) FROM CollectionOrder o WHERE o.status = 'COMPLETED' AND o.category.id = :categoryId")
-    Double sumWeightByCategory(@Param("categoryId") Long categoryId);
+    java.math.BigDecimal sumWeightByCategory(@Param("categoryId") Long categoryId);
 
     @Query("SELECT SUM(o.weightKg) FROM CollectionOrder o WHERE o.status = 'COMPLETED' AND o.company.id = :companyId")
-    Double sumWeightByCompany(@Param("companyId") Long companyId);
+    java.math.BigDecimal sumWeightByCompany(@Param("companyId") Long companyId);
 }

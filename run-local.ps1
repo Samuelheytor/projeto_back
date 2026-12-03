@@ -3,7 +3,7 @@
     Script para rodar o EcoCuiabá API localmente sem Docker (usa H2 em memória)
 
 .DESCRIPTION
-    Este script compila e executa a aplicação com o perfil 'local',
+    Este script compila e executa a aplicação com o perfil 'dev',
     que usa um banco de dados H2 em memória com suporte a geolocalização (H2GIS).
     Não requer Docker, PostgreSQL ou PostGIS instalados.
 
@@ -39,12 +39,12 @@ Write-Host "Java encontrado: $javaVersion" -ForegroundColor Green
 Write-Host "Maven encontrado: $(mvn -version | Select-Object -First 1)" -ForegroundColor Green
 Write-Host ""
 
-Write-Host "Compilando e iniciando a aplicação com perfil 'local'..." -ForegroundColor Yellow
+Write-Host "Compilando e iniciando a aplicação com perfil 'dev'..." -ForegroundColor Yellow
 Write-Host "Isso pode demorar na primeira execução (download de dependências)." -ForegroundColor Yellow
 Write-Host ""
 
 try {
-    mvn spring-boot:run -Dspring-boot.run.profiles=local
+    mvn spring-boot:run -Dspring-boot.run.profiles=dev
 }
 catch {
     Write-Error "Erro ao executar a aplicação: $_"

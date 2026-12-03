@@ -20,22 +20,16 @@ import java.util.stream.Collectors;
 public class JwtService {
 
     private final JwtProperties properties;
+    private final SecretKey signingKey;
 
     public JwtService(JwtProperties properties) {
         this.properties = properties;
+        byte[] key = properties.getSecret().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        if (key.length < 32) throw new IllegalArgumentException("JWT_SECRET deve ter pelo menos 32 bytes");
+        this.signingKey = Keys.hmacShaKeyFor(key);
     }
 
-    private SecretKey getSigningKey() {
-        String secret = properties.getSecret();
-        byte[] keyBytes = secret.getBytes();
-        // Ensure key is at least 256 bits (32 bytes) for HS256
-        if (keyBytes.length < 32) {
-            byte[] padded = new byte[32];
-            System.arraycopy(keyBytes, 0, padded, 0, Math.min(keyBytes.length, 32));
-            keyBytes = padded;
-        }
-        return Keys.hmacShaKeyFor(keyBytes);
-    }
+    private SecretKey getSigningKey() { return signingKey; }
 
     public String generateAccessToken(UserDetailsImpl userDetails) {
         Map<String, Object> claims = new HashMap<>();
@@ -43,11 +37,12 @@ public class JwtService {
                 .map(a -> a.getAuthority())
                 .collect(Collectors.toSet()));
         claims.put("userId", userDetails.getId());
+        claims.put("tokenType", "access");
         return buildToken(claims, userDetails.getUsername(), properties.getAccessTokenExpirationMinutes() * 60 * 1000L);
     }
 
     public String generateRefreshToken(UserDetailsImpl userDetails) {
-        return buildToken(new HashMap<>(), userDetails.getUsername(), properties.getRefreshTokenExpirationDays() * 24 * 60 * 60 * 1000L);
+        return buildToken(Map.of("tokenType", "refresh"), userDetails.getUsername(), properties.getRefreshTokenExpirationDays() * 24 * 60 * 60 * 1000L);
     }
 
     private String buildToken(Map<String, Object> claims, String subject, long expirationMillis) {
@@ -78,6 +73,7 @@ public class JwtService {
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(getSigningKey())
+                .requireIssuer(properties.getIssuer())
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
@@ -85,7 +81,7 @@ public class JwtService {
 
     public boolean isTokenValid(String token, UserDetailsImpl userDetails) {
         final String username = extractUsername(token);
-        return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
+        return userDetails.isEnabled() && username.equals(userDetails.getUsername()) && "access".equals(extractClaim(token, c -> c.get("tokenType", String.class))) && !isTokenExpired(token);
     }
 
     public boolean isTokenExpired(String token) {

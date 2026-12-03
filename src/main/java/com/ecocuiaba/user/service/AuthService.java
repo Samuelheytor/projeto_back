@@ -79,6 +79,9 @@ public class AuthService {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new BusinessRuleException("Email already registered");
         }
+        if (LocalDate.parse(request.getLicenseExpiryDate()).isBefore(LocalDate.parse(request.getLicenseIssueDate()))) {
+            throw new BusinessRuleException("License expiry must not precede issue date");
+        }
         if (companyRepository.findByCnpj(request.getCnpj()).isPresent()) {
             throw new BusinessRuleException("CNPJ already registered");
         }
@@ -107,6 +110,8 @@ public class AuthService {
                 .cnpj(request.getCnpj())
                 .tradeName(request.getTradeName())
                 .address(request.getAddress())
+                .latitude(request.getLatitude())
+                .longitude(request.getLongitude())
                 .location(location)
                 .serviceRadiusKm(request.getServiceRadiusKm())
                 .status(CompanyStatus.PENDING_APPROVAL)
@@ -166,7 +171,7 @@ public class AuthService {
                 .refreshToken(refreshToken)
                 .userId(userDetails.getId())
                 .email(userDetails.getUsername())
-                .fullName(userDetails.getAuthorities().toString()) // placeholder
+                .fullName(userDetails.getFullName())
                 .roles(userDetails.getAuthorities().stream().map(a -> a.getAuthority()).collect(java.util.stream.Collectors.toSet()))
                 .build();
     }

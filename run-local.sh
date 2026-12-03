@@ -29,8 +29,8 @@ echo "Java encontrado: $(java -version 2>&1 | head -n 1)"
 echo "Maven encontrado: $(mvn -version | head -n 1)"
 echo ""
 
-echo "Compilando e iniciando a aplicação com perfil 'local'..."
+echo "Compilando e iniciando a aplicação com perfil 'dev'..."
 echo "Isso pode demorar na primeira execução (download de dependências)."
 echo ""
 
-mvn spring-boot:run -Dspring-boot.run.profiles=local
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
