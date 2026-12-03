@@ -31,10 +31,10 @@ spring:
 
   h2:
     console:
-      enabled: true
+      enabled: false
       path: /h2-console
       settings:
-        web-allow-others: true
+        web-allow-others: false
 
   flyway:
     enabled: false
@@ -47,7 +47,7 @@ spring:
 # Configurações JWT
 app:
   jwt:
-    secret: minha-chave-secreta-super-segura-com-pelo-menos-256-bits-para-hs256
+    secret: ${JWT_SECRET:${random.uuid}${random.uuid}}
     access-token-expiration-minutes: 15
     refresh-token-expiration-days: 7
     issuer: ecocuiaba-api
@@ -70,6 +70,6 @@ logging:
     com.ecocuiaba: DEBUG
     org.springframework.security: DEBUG
     org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

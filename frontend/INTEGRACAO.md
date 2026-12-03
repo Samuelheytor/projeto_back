@@ -1,9 +1,17 @@
-# Integração da interface ReciclaTec
+# Integração ReciclaTec / EcoCuiabá
 
-A interface conserva as páginas educativas e usa a API REST EcoCuiabá por HTTP/JSON. A página servicos.html inclui cadastro, autenticação, consulta de empresas, pedidos e gestão por perfil. O quiz funciona localmente. Tokens são mantidos apenas em memória (recarregar a página encerra a sessão). Dados de resposta são exibidos por textContent.
+O Maven inclui frontend/*.html como templates Thymeleaf e frontend/assets/ como recursos estáticos. O PortalController renderiza as páginas autorizadas. A página de serviços renderiza inicialmente as categorias no servidor e consulta a API REST via JavaScript, na mesma origem. Os endpoints protegidos exigem JWT; os tokens ficam apenas em memória.
 
-## Contrato de hospedagem
-A interface espera a API na mesma origem, em /api/. O servidor precisa disponibilizar a interface e os recursos estáticos publicamente e preservar as regras de autenticação da API. O projeto atual não possui a dependência Thymeleaf nem rotas MVC de páginas. Solicitar ao responsável pelo servidor a configuração de Thymeleaf, mapeamento das páginas e liberação restrita dos recursos públicos. Não liberar endpoints protegidos. Nenhum Java, POM ou configuração do servidor foi modificado nesta entrega.
+## Executar localmente (Java 17 e Maven)
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+Abra http://localhost:8080/api/index.html. Swagger: http://localhost:8080/api/swagger-ui.html. O banco H2 é volátil. As categorias e perfis são inicializados automaticamente. Não há senha administrativa padrão: para criar um administrador, defina RECICLATEC_ADMIN_EMAIL e RECICLATEC_ADMIN_PASSWORD (mínimo 12 caracteres) antes de iniciar. Nunca versione essas credenciais.
 
-## Verificação pendente
-Executar o servidor com banco adequado, conferir categorias cadastradas, login, cadastros, busca, pedido, transições, avaliação, erros HTTP, permissões e responsividade. O perfil dev com H2 pode não suportar as consultas PostGIS. A integração de ponta a ponta e a renderização Thymeleaf ainda dependem do servidor.
+O PostgreSQL utiliza a migração V2 para adequar coordenadas. Defina JWT_SECRET com segredo aleatório forte no ambiente antes de iniciar com PostgreSQL. Não exponha o perfil dev na internet.
+
+## Validação
+```bash
+mvn test
+```
+Confirme no navegador navegação, quiz, cadastro, login, busca, aprovação, solicitação, transições, avaliação e mensagens de erro. A execução integral depende de testes reais; não confundir implementação com validação.

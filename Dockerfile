@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY pom.xml .
 COPY src ./src
+COPY frontend ./frontend
 
 RUN mvn clean package -DskipTests -Dmaven.test.skip=true
 

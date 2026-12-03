@@ -3,6 +3,7 @@ package com.ecocuiaba.config;
 import com.ecocuiaba.security.JwtAuthenticationFilter;
 import com.ecocuiaba.security.UserDetailsServiceImpl;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -35,15 +36,17 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/", "/Default.html", "/index.html", "/celulares-perifericos.html", "/computadores.html", "/consumo-consciente.html", "/descarte-correto.html", "/economia-circular.html", "/impactos-ambientais.html", "/lixo-eletronico.html", "/logistica-reversa.html", "/materiais-metais.html", "/pilhas-baterias.html", "/pontos-coleta.html", "/quiz.html", "/reciclagem-processo.html", "/saude-seguranca.html", "/servicos.html", "/assets/**").permitAll()
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/categories/**").permitAll()
                         .requestMatchers("/companies/nearby").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers("/actuator/**").permitAll()
+                        .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
                         .anyRequest().authenticated()
                 )
-                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
+                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()))
+                .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, exception) -> response.sendError(401)))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

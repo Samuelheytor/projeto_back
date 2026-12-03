@@ -21,7 +21,7 @@ spring:
       ddl-auto: validate
     properties:
       hibernate:
-        dialect: org.hibernate.spatial.dialect.postgis.PostgisPG10Dialect
+        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
         jdbc:
           lob:
@@ -45,7 +45,7 @@ spring:
 # Configurações JWT
 app:
   jwt:
-    secret: ${JWT_SECRET:minha-chave-secreta-super-segura-com-pelo-menos-256-bits-para-hs256}
+    secret: ${JWT_SECRET}
     access-token-expiration-minutes: 15
     refresh-token-expiration-days: 7
     issuer: ecocuiaba-api
@@ -66,8 +66,8 @@ springdoc:
 logging:
   level:
     com.ecocuiaba: DEBUG
-    org.springframework.security: DEBUG
+    org.springframework.security: INFO
     org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

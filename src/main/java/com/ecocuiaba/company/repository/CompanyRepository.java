@@ -34,23 +34,23 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
               AND el.status = 'VALID'
               AND el.expiry_date > CURRENT_DATE
               AND (
-                  6371 * acos(
+                  6371 * acos(LEAST(1.0, GREATEST(-1.0,
                       cos(radians(:lat)) * cos(radians(c.latitude)) * cos(radians(c.longitude) - radians(:lon)) +
                       sin(radians(:lat)) * sin(radians(c.latitude))
-                  )
+                  )))
               ) <= :radiusKm
             ORDER BY (
-                  6371 * acos(
+                  6371 * acos(LEAST(1.0, GREATEST(-1.0,
                       cos(radians(:lat)) * cos(radians(c.latitude)) * cos(radians(c.longitude) - radians(:lon)) +
                       sin(radians(:lat)) * sin(radians(c.latitude))
-                  )
+                  )))
               )
             """, nativeQuery = true)
     List<Company> findApprovedNearby(@Param("lat") Double lat, @Param("lon") Double lon, @Param("radiusKm") Double radiusKm);
 
     // Busca geoespacial com filtro de categoria
     @Query(value = """
-            SELECT DISTINCT c.* FROM company c
+            SELECT c.* FROM company c
             JOIN environmental_license el ON el.company_id = c.id
             JOIN company_category cc ON cc.company_id = c.id
             WHERE c.status = 'APPROVED'
@@ -59,16 +59,16 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
               AND cc.category_id = :categoryId
               AND cc.accepted = true
               AND (
-                  6371 * acos(
+                  6371 * acos(LEAST(1.0, GREATEST(-1.0,
                       cos(radians(:lat)) * cos(radians(c.latitude)) * cos(radians(c.longitude) - radians(:lon)) +
                       sin(radians(:lat)) * sin(radians(c.latitude))
-                  )
+                  )))
               ) <= :radiusKm
             ORDER BY (
-                  6371 * acos(
+                  6371 * acos(LEAST(1.0, GREATEST(-1.0,
                       cos(radians(:lat)) * cos(radians(c.latitude)) * cos(radians(c.longitude) - radians(:lon)) +
                       sin(radians(:lat)) * sin(radians(c.latitude))
-                  )
+                  )))
               )
             """, nativeQuery = true)
     List<Company> findApprovedNearbyByCategory(@Param("lat") Double lat, @Param("lon") Double lon, @Param("radiusKm") Double radiusKm, @Param("categoryId") Long categoryId);
