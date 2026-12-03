@@ -24,7 +24,9 @@ services:
     environment:
       DB_USERNAME: ecocuiaba
       DB_PASSWORD: ecocuiaba
-      JWT_SECRET: minha-chave-secreta-super-segura-com-pelo-menos-256-bits-para-hs256
+      JWT_SECRET: ${JWT_SECRET:?Configure JWT_SECRET no ambiente}
+      RECICLATEC_ADMIN_EMAIL: ${RECICLATEC_ADMIN_EMAIL:-}
+      RECICLATEC_ADMIN_PASSWORD: ${RECICLATEC_ADMIN_PASSWORD:-}
     ports:
       - "8080:8080"
     depends_on:

@@ -3,11 +3,15 @@ package com.ecocuiaba.user.dto;
 import jakarta.validation.constraints.*;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class RegisterCompanyRequest {
 
     @NotBlank
@@ -41,9 +45,11 @@ public class RegisterCompanyRequest {
     private String address;
 
     @NotNull
+    @DecimalMin("-90.0") @DecimalMax("90.0")
     private Double latitude;
 
     @NotNull
+    @DecimalMin("-180.0") @DecimalMax("180.0")
     private Double longitude;
 
     @NotNull
